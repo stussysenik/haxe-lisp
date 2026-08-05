@@ -1,0 +1,52 @@
+import { Callout, Tab, Tabs } from 'nextra/components'
+
+# Haxe-Lisp Toolchain
+
+> **Production-Grade, Homoiconic, Data-Oriented Lisp Engine & Compiler Subsystem in Haxe**
+
+Haxe-Lisp is an ultra-fast, cross-target Lisp engine designed for direct compilation to native binaries (C++, HashLink, WebJS) and seamless integration with the **Valoric AST compiler IR**.
+
+---
+
+## 🌟 Why Haxe-Lisp + Nix?
+
+```mermaid
+graph TD
+    A[Haxe-Lisp Code / S-Expr] --> B[Parser & Reader]
+    B --> C[Homoiconic Sexpr AST]
+    C --> D[Gates AST Validator]
+    D -->|{:ok true}| E[Valoric IR / Eval Engine]
+    D -->|{:ok false}| F[Path Error Diagnostic]
+    E --> G[Pure Data Ledger]
+    G --> H[State = fold/ledger]
+```
+
+### 1. Homoiconic Ergonomics for LLMs & AI Code Gen
+Code and data share identical representation in Haxe-Lisp. S-expressions (`(...)`, `[...]`, `{...}`) provide unambiguous, hallucination-resistant ASTs that Generative AI models can generate and manipulate cleanly without syntax ambiguity.
+
+### 2. Hermetic Nix OS Toolchain
+With native Nix Flake support (`flake.nix`), Haxe-Lisp offers a 100% reproducible development and deployment pipeline. Developers can execute, compile, and embed Haxe-Lisp without installing external dependencies manually.
+
+```bash
+# Run inline evaluation directly with zero installation via Nix Flakes:
+nix run github:valoric/haxe-lisp -- -e "(+ 10 20 30)"
+```
+
+### 3. Clojure Data-Oriented Semantics (DOP)
+Built on immutable data primitives (`LList`, `LVector`, `LMap`, `LKeyword`, `LSymbol`), pure state functions, and `state = fold(ledger)` event-reduction mechanics.
+
+### 4. Sub-5ms Target Bounds
+Compiles down to zero-overhead C++, HashLink bytecode, and optimized JS bundles for web assembly and edge runtime environments.
+
+---
+
+## 📊 Key Specifications
+
+| Specification | Details |
+| :--- | :--- |
+| **Language Target** | Haxe 4.3+ (Cross-compiles to C++, HashLink, JS, Java, C#) |
+| **AST Taxonomy** | 10 Atom & Collection Enum Constructors (`Sexpr.hx`) |
+| **Lexicon** | Closed ~100-word Valoric AST IR mapping |
+| **Package Manager** | Nix Flakes (`flake.nix`), `default.nix`, `shell.nix` |
+| **State Reduction** | Pure `fold(ledger)` deterministic state calculation |
+| **AST Gate Check** | Structural path-qualified error diagnostics (`Gates.hx`) |

@@ -1,0 +1,66 @@
+# Getting Started with Haxe-Lisp
+
+Learn how to run, compile, and embed Haxe-Lisp across different platforms and package managers.
+
+---
+
+## 🚀 Quickstart via Nix (Recommended)
+
+Nix provides a zero-setup, reproducible toolchain environment for Haxe-Lisp.
+
+### 1. Run Inline S-Expressions
+```bash
+nix run . -- -e "(+ 10 20 30)"
+# Output: 60
+```
+
+### 2. Enter Developer Shell
+```bash
+nix develop
+# Drops into a shell with haxe, hashlink, nodejs, and gcc preconfigured
+```
+
+### 3. Install Toolchain Binary System-Wide
+```bash
+nix profile install .
+haxelisp -e "(assoc {:user \"artisan\"} :status :active)"
+```
+
+---
+
+## 🛠 Manual Setup with Haxe
+
+If you have **Haxe 4.3+** installed locally:
+
+### 1. Clone & Verify
+```bash
+git clone https://github.com/valoric/haxe-lisp.git
+cd haxe-lisp
+./verify.sh
+```
+
+### 2. Evaluate Script Files
+```bash
+haxe -cp src --run Main example.hl
+```
+
+### 3. Compile to Standalone Node.js Binary
+```bash
+haxe build.hxml
+node bin/haxelisp.js -e "(fold [{:count 1} {:count 2}])"
+```
+
+---
+
+## 💡 CLI Usage Manual
+
+```text
+Usage: haaxelisp [options] [file.hl]
+
+Options:
+  -e, --eval <code>    Evaluate inline Lisp S-expression code
+  -g, --gate <file>    Validate AST against path-qualified gate rules
+  --repl               Start interactive Lisp REPL session
+  -v, --version        Show Haxe-Lisp version
+  -h, --help           Show this help manual
+```

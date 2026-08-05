@@ -1,0 +1,67 @@
+# Nix OS & Toolchain Architecture
+
+Haxe-Lisp is designed natively around the **Nix package management ecosystem**. This document explains how Haxe-Lisp achieves 100% reproducible cross-platform toolchains.
+
+---
+
+## 🔒 Why Nix for Haxe-Lisp?
+
+Cross-compiling Lisp implementations across C++, HashLink, and JavaScript targets traditionally suffers from version drift across build tools (`haxe`, `haxelib`, `gcc`, `clang`, `nodejs`).
+
+Nix solves this by capturing all build-time and runtime dependencies in immutable content-addressed stores.
+
+```
++-------------------------------------------------------------+
+|                     Haxe-Lisp Nix Flake                     |
++------------------------------+------------------------------+
+                               |
+       +-----------------------+-----------------------+
+       |                                               |
++------v------+                                 +------v------+
+| nix develop |                                 |  nix build  |
+|  Dev Shell  |                                 | Derivation  |
++-------------+                                 +-------------+
+| - haxe 4.3  |                                 | - Haxe-Lisp |
+| - nodejs 20 |                                 |   Executable|
+| - hashlink  |                                 | - Bin Wrapper|
+| - gcc/clang |                                 | - $out/bin  |
++-------------+                                 +-------------+
+```
+
+---
+
+## 🛠 Nix Architecture Files
+
+Haxe-Lisp ships with three primary Nix interface definitions:
+
+1. **`flake.nix`**: Modern Nix Flake schema defining package outputs (`packages.default`), developer shells (`devShells.default`), binary apps (`apps.default`), and system overlays (`overlays.default`).
+2. **`default.nix`**: Pure Nix derivation for legacy `nix-build` workflows.
+3. **`shell.nix`**: Direct entrypoint for `nix-shell` developer environments.
+
+---
+
+## ⚙️ NixOS Module & Flake Integration
+
+To include Haxe-Lisp as a toolchain package in a system-wide NixOS configuration or Home Manager setup:
+
+```nix
+{
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    haxe-lisp.url = "github:valoric/haxe-lisp";
+  };
+
+  outputs = { self, nixpkgs, haxe-lisp }: {
+    nixosConfigurations.my-host = nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux";
+      modules = [
+        ({ pkgs, ... }: {
+          environment.systemPackages = [
+            haxe-lisp.packages.x86_64-linux.default
+          ];
+        })
+      ];
+    };
+  };
+}
+```

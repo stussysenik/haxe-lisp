@@ -1,0 +1,12 @@
+# Build test suite
+-cp src
+-cp test
+-main test.TestMain
+-js bin/test.js
+
+--next
+
+# Build CLI binary (Node.js engine target)
+-cp src
+-main Main
+-js bin/haxelisp.js

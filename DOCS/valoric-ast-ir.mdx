@@ -1,0 +1,32 @@
+# Valoric AST IR & Homoiconic LLM Ergonomics
+
+Haxe-Lisp is structured to serve as an AST representation format for LLMs and compiler intermediate representations (IR).
+
+---
+
+## 🧠 Why Homoiconicity Matters for Generative AI
+
+Traditional programming languages (C, TypeScript, Python) use complex, context-sensitive syntax parsers. When LLMs generate or edit code in these languages, minor syntax errors (missing semicolons, mismatched braces, bad indentations) break execution.
+
+**Homoiconic Lisp S-Expressions** (`code = data`) solve this:
+
+1. **Unambiguous AST Representation**: S-expressions represent AST nodes directly: `(operator operand1 operand2)`.
+2. **Grammar Ergonomics**: Small token count, context-free parsing rules.
+3. **Macro Expansion**: LLMs can perform tree transformations programmatically using `quote`, `syntax-quote` (``` ` ```), and `unquote` (`~`).
+
+---
+
+## 🛡 Valoric Closed Lexicon & Path Gates
+
+Haxe-Lisp enforces Valoric's closed ~100-word lexicon and path-qualified AST gate validation (`Gates.hx`):
+
+```clojure
+;; Valoric UI AST Node Example
+{:type :node
+ :kind :rect
+ :props {:width 100 :height 50 :color "#3b82f6"}}
+```
+
+When validated with `(gate ast)`:
+- Returns `{:ok true}` if AST follows schema constraints.
+- Returns `{:ok false :errors [{:path "pairs[0].key" :msg "..."}]}` on error.
