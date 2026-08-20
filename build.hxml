@@ -6,7 +6,21 @@
 
 --next
 
-# Build CLI binary (Node.js engine target)
+# Build CLI binary — JavaScript (Node.js engine target)
 -cp src
 -main Main
 -js bin/haxelisp.js
+
+--next
+
+# Build CLI binary — HashLink VM bytecode
+-cp src
+-main Main
+-hl bin/haxelisp.hl
+
+--next
+
+# Build CLI binary — Native C++ (g++/clang)
+-cp src
+-main Main
+-cpp bin/cpp

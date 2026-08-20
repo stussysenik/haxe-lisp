@@ -21,7 +21,7 @@ class Main {
 			var arg = args[i];
 			if (arg == "-e" || arg == "--eval") {
 				if (i + 1 < args.length) {
-					evalCode(args[i + 1], env);
+					evalCodeSafe(args[i + 1], env);
 					return;
 				} else {
 					println("Error: Missing argument for -e / --eval");
@@ -36,7 +36,7 @@ class Main {
 					exit(1);
 				}
 			} else if (arg == "-v" || arg == "--version") {
-				println("Haxe-Lisp Toolchain v0.1.0-alpha (Nix-Ready, Homoiconic Valoric AST)");
+				println("Haxe-Lisp Toolchain v0.2.0 (Nix-Ready, Homoiconic Valoric AST)");
 				return;
 			} else if (arg == "-h" || arg == "--help") {
 				printHelp();
@@ -72,13 +72,22 @@ class Main {
 		println(SexprUtils.toString(last));
 	}
 
+	static function evalCodeSafe(code:String, env:Env):Void {
+		try {
+			evalCode(code, env);
+		} catch (e:Dynamic) {
+			println('Error: $e');
+			exit(1);
+		}
+	}
+
 	static function runFile(path:String, env:Env):Void {
 		var content:String = readFile(path);
 		if (content == null) {
 			println('Error: Cannot read file $path');
 			exit(1);
 		}
-		evalCode(content, env);
+		evalCodeSafe(content, env);
 	}
 
 	static function gateFile(path:String):Void {
@@ -87,15 +96,22 @@ class Main {
 			println('Error: Cannot read file $path');
 			exit(1);
 		}
-		var ast = Parser.parseOne(content);
-		var gateResult = Gates.validate(ast);
-		println(SexprUtils.toString(gateResult));
+		try {
+			var ast = Parser.parseOne(content);
+			var gateResult = Gates.validate(ast);
+			println(SexprUtils.toString(gateResult));
+		} catch (e:Dynamic) {
+			println('Error: $e');
+			exit(1);
+		}
 	}
 
 	static function runRepl(env:Env):Void {
-		println("Haxe-Lisp REPL v0.1.0");
-		println("Type (exit) to quit.");
-		#if sys
+		println("Haxe-Lisp REPL v0.2.0");
+		println("Type (exit) or Ctrl-C to quit.");
+		#if js
+		runReplJs(env);
+		#elseif sys
 		while (true) {
 			Sys.print("haxe-lisp> ");
 			var line = try Sys.stdin().readLine() catch (e:Dynamic) break;
@@ -107,9 +123,37 @@ class Main {
 			}
 		}
 		#else
-		println("Interactive REPL requires sys target. Use 'haxelisp -e \"expr\"' on JS target.");
+		println("Interactive REPL requires a sys or Node.js target.");
 		#end
 	}
+
+	#if js
+	static function runReplJs(env:Env):Void {
+		var step = function(line:String):Bool {
+			var l = StringTools.trim(line);
+			if (l == "(exit)" || l == "quit") return false;
+			if (l != "") {
+				try {
+					evalCode(l, env);
+				} catch (e:Dynamic) {
+					println('Error: $e');
+				}
+			}
+			return true;
+		};
+		js.Syntax.code("
+			var readline = require('readline');
+			var rl = readline.createInterface({input: process.stdin, output: process.stdout});
+			rl.setPrompt('haxe-lisp> ');
+			var _step = {0};
+			rl.on('line', function(line) {
+				if (!_step(line)) { rl.close(); return; }
+				rl.prompt();
+			});
+			rl.on('close', function() { process.exit(0); });
+		", step);
+	}
+	#end
 
 	static function readFile(path:String):String {
 		#if sys

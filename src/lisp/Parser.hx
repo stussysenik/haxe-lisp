@@ -68,7 +68,7 @@ class Parser {
 		var items:Array<Sexpr> = [];
 		while (true) {
 			skipWhitespaceAndComments();
-			if (pos >= len) break;
+			if (pos >= len) throw "Unbalanced '(' — missing ')'";
 			if (src.charAt(pos) == ')') {
 				pos++;
 				break;
@@ -83,7 +83,7 @@ class Parser {
 		var items:Array<Sexpr> = [];
 		while (true) {
 			skipWhitespaceAndComments();
-			if (pos >= len) break;
+			if (pos >= len) throw "Unbalanced '[' — missing ']'";
 			if (src.charAt(pos) == ']') {
 				pos++;
 				break;
@@ -98,13 +98,16 @@ class Parser {
 		var pairs:Array<{key:Sexpr, val:Sexpr}> = [];
 		while (true) {
 			skipWhitespaceAndComments();
-			if (pos >= len) break;
+			if (pos >= len) throw "Unbalanced '{' — missing '}'";
 			if (src.charAt(pos) == '}') {
 				pos++;
 				break;
 			}
 			var key = parseForm();
 			skipWhitespaceAndComments();
+			if (pos >= len || src.charAt(pos) == '}') {
+				throw "Map literal has a key without a value";
+			}
 			var val = parseForm();
 			pairs.push({key: key, val: val});
 		}

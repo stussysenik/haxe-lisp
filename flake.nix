@@ -13,7 +13,7 @@
 
         haxeLispPackage = pkgs.stdenv.mkDerivation {
           pname = "haxe-lisp";
-          version = "0.1.0-alpha";
+          version = "0.2.0";
 
           src = ./.;
 
@@ -22,12 +22,13 @@
 
           buildPhase = ''
             export HOME=$TMPDIR
-            haxe build.hxml
+            haxe -cp src -main Main -js bin/haxelisp.js
+            haxe -cp src -cp test -main test.TestMain -js bin/test.js
           '';
 
           installPhase = ''
-            mkdir -p $out/bin $out/share/haxe-lisp
-            cp -r bin src test README.md CLAUDE.md $out/share/haxe-lisp/
+            mkdir -p $out/bin $out/share/haxe-lisp/bin
+            cp bin/haxelisp.js bin/haxelisp bin/test.js $out/share/haxe-lisp/bin/
 
             # Create node-backed executable wrapper
             makeWrapper ${pkgs.nodejs}/bin/node $out/bin/haxelisp \

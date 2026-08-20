@@ -64,11 +64,20 @@ haxelisp -e "(let [a 40 b 2] (+ a b))"
 If you prefer building directly with native Haxe toolchains:
 
 ```bash
-# Compile both test suite and Node CLI binary:
+# Compile all targets (test suite, Node.js CLI, HashLink bytecode, native C++):
 haxe build.hxml
 
-# Execute Node.js CLI artifact:
+# Execute the Node.js CLI artifact:
 node bin/haxelisp.js -e "(assoc {:status :ok} :code 200)"
+
+# Or use the committed launcher (no node prefix needed):
+./bin/haxelisp -e "(+ 10 20 30)"
+
+# Start an interactive REPL (Node.js or sys targets):
+./bin/haxelisp --repl
+
+# Run the native C++ binary (from -cpp bin/cpp):
+bin/cpp/Main -e "(fold [{:count 1} {:count 2}])"
 
 # Run interp mode directly:
 haxe -cp src --run Main -e "(fold [{:count 1} {:count 2}])"
@@ -83,17 +92,17 @@ haxe-lisp/
 ├── flake.nix           # Modern Nix Flake schema (packages, apps, devShells, overlays)
 ├── default.nix         # Classic Nix derivation (nix-build)
 ├── shell.nix           # Classic Nix shell environment (nix-shell)
-├── build.hxml          # Haxe multi-target build configuration
+├── build.hxml          # Haxe multi-target build config (JS, HashLink, C++)
 ├── verify.sh           # Automated gate verification script
 ├── CLAUDE.md           # Factory working agreement & laws
 ├── README.md           # Master production documentation
-├── docs/               # MDX Documentation Suite
+├── DOCS/               # MDX Documentation Suite
 │   ├── index.mdx       # Documentation sitemap & core overview
 │   ├── getting-started.mdx # Complete CLI & setup manual
 │   ├── nix-toolchain.mdx   # Nix OS module & reproducible build guide
 │   └── valoric-ast-ir.mdx # Valoric AST IR & Homoiconic LLM ergonomics
 ├── src/
-│   ├── Main.hx         # Haxe-Lisp CLI entry point & driver
+│   ├── Main.hx         # Haxe-Lisp CLI entry point & driver (eval, gate, REPL)
 │   └── lisp/
 │       ├── Sexpr.hx    # S-expression AST taxonomy & stringifier
 │       ├── Parser.hx   # Lexer, reader, syntax-quote parser
@@ -101,14 +110,15 @@ haxe-lisp/
 │       ├── Eval.hx     # Core evaluator & fold engine
 │       └── Gates.hx    # Path-qualified AST gate validation
 └── test/
-    └── TestMain.hx     # Verification test suite runner
+    ├── TestMain.hx     # Verification test suite runner
+    └── fixtures/       # Gate validation fixtures (valid.hl / invalid.hl)
 ```
 
 ---
 
 ## 🧪 Verification & Gate Testing
 
-To run the automated test suite across direct interp, JS compilation, and Node.js execution:
+To run the automated test suite across direct interp, JS compilation, Node.js execution, CLI gates, REPL, and the native C++ binary:
 
 ```bash
 ./verify.sh
@@ -120,19 +130,21 @@ To run the automated test suite across direct interp, JS compilation, and Node.j
  Haxe-Lisp Automated Gate Verification
 ========================================
 ...
-Summary: 11 Passed, 0 Failed
+Summary: 20 Passed, 0 Failed
 All Gates PASSED!
 ```
+
+> Note: The HashLink VM runtime gate is skipped automatically when `hl` is not installed (bytecode is still built).
 
 ---
 
 ## 📖 MDX Documentation Suite
 
-For detailed architectural specs and integration guides, see the `docs/` MDX files:
-- [`docs/index.mdx`](docs/index.mdx) — Overview & system architecture
-- [`docs/getting-started.mdx`](docs/getting-started.mdx) — Full CLI command reference
-- [`docs/nix-toolchain.mdx`](docs/nix-toolchain.mdx) — Nix OS Flake & overlay integration
-- [`docs/valoric-ast-ir.mdx`](docs/valoric-ast-ir.mdx) — Valoric AST IR & LLM ergonomics
+For detailed architectural specs and integration guides, see the `DOCS/` MDX files:
+- [`DOCS/index.mdx`](DOCS/index.mdx) — Overview & system architecture
+- [`DOCS/getting-started.mdx`](DOCS/getting-started.mdx) — Full CLI command reference
+- [`DOCS/nix-toolchain.mdx`](DOCS/nix-toolchain.mdx) — Nix OS Flake & overlay integration
+- [`DOCS/valoric-ast-ir.mdx`](DOCS/valoric-ast-ir.mdx) — Valoric AST IR & LLM ergonomics
 
 ---
 

@@ -11,6 +11,7 @@ enum Sexpr {
 	LList(items:Array<Sexpr>);
 	LVector(items:Array<Sexpr>);
 	LMap(pairs:Array<{key:Sexpr, val:Sexpr}>);
+	LClosure(params:Array<String>, body:Array<Sexpr>, env:Env);
 }
 
 class SexprUtils {
@@ -29,6 +30,8 @@ class SexprUtils {
 				"[" + items.map(toString).join(" ") + "]";
 			case LMap(pairs):
 				"{" + pairs.map(p -> toString(p.key) + " " + toString(p.val)).join(" ") + "}";
+			case LClosure(params, _, _):
+				"#<fn [" + params.join(" ") + "]>";
 		};
 	}
 
